@@ -2481,6 +2481,17 @@ EMeshProcessingResult LLMeshRepoThread::headerReceived(const LLVolumeParams& mes
                         LLMeshRepository::sLODProcessing++;
                     }
                 }
+                // <Kitely> A LOD was requested before the header arrived, but the mesh doesn't
+                // have it. Report it as unavailable. Otherwise the request stays "loading"
+                // forever, and the object doesn't ask for another LOD until its distance from
+                // the camera changes, so it isn't drawn. Now the object switches to a LOD that
+                // the mesh has.
+                else if (pending_lods[i] > 0)
+                {
+                    LLMutexLock lock(mLoadedMutex);
+                    mUnavailableQ.push_back(LODRequest(mesh_params, i));
+                }
+                // </Kitely>
             }
         }
     }
